@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { signupUser } from "@/features/auth/api/signup";
 import { SignupStatus } from "@/features/auth/types";
@@ -8,6 +9,7 @@ import { SignupStatus } from "@/features/auth/types";
 export default function SignupForm() {
   const [status, setStatus] = useState<SignupStatus>("idle");
   const [message, setMessage] = useState("");
+  const router = useRouter();
 
   const buttonLabel = useMemo(() => {
     if (status === "loading") {
@@ -34,8 +36,9 @@ export default function SignupForm() {
     try {
       await signupUser({ name, email, password });
       setStatus("success");
-      setMessage("Your account has been created successfully.");
+      setMessage("Your account has been created successfully. Redirecting...");
       form.reset();
+      router.push("/login?registered=1");
     } catch (error) {
       const fallback = "We could not create your account. Please try again.";
       setStatus("error");
