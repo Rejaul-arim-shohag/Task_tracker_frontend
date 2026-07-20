@@ -129,22 +129,22 @@ export default function TaskDashboard() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[linear-gradient(135deg,#f8fafc_0%,#ecfeff_50%,#eff6ff_100%)] px-4 py-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#e0f2fe_0%,#f8fafc_40%,#ecfeff_100%)] px-4 py-10 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-12 top-12 h-64 w-64 rounded-full bg-emerald-300/35 blur-3xl" />
         <div className="absolute right-0 top-10 h-72 w-72 rounded-full bg-cyan-300/35 blur-3xl" />
         <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl" />
       </div>
 
-      <section className="relative mx-auto w-full max-w-5xl rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-2xl shadow-slate-300/25 backdrop-blur sm:p-8">
+      <section className="relative mx-auto w-full max-w-5xl rounded-4xl border border-white/70 bg-white/85 p-6 shadow-2xl shadow-cyan-950/10 backdrop-blur sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">
-              Workspace Overview
+              Task Summary
             </p>
             <h1 className="mt-2 text-3xl font-bold text-slate-900">Task Tracker Dashboard</h1>
             <p className="mt-2 text-sm text-slate-600">
-              Manage, edit, and remove tasks from your authenticated workspace.
+              View your task count and manage each task from one clean screen.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -168,26 +168,14 @@ export default function TaskDashboard() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-[1.2fr,0.8fr]">
-          <article className="rounded-[28px] border border-slate-200 bg-[linear-gradient(135deg,#082f49_0%,#164e63_100%)] p-5 text-white shadow-lg shadow-cyan-950/10">
-            <p className="text-sm font-medium text-cyan-100/80">Tasks Overview</p>
-            <p className="mt-2 text-4xl font-bold">{tasks.length}</p>
-            <p className="mt-3 max-w-md text-sm leading-6 text-cyan-50/80">
-              Every item below comes from your JWT-protected tasks endpoint and can be edited in place.
-            </p>
-          </article>
-          <article className="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
-            <p className="text-sm font-medium text-slate-500">Access</p>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-lg font-semibold text-slate-900">Authenticated session</p>
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                JWT Secured
-              </span>
-            </div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              Use edit to update title, description, and status. Delete removes the task immediately from the list.
-            </p>
-          </article>
+        <div className="mt-8 rounded-[28px] bg-[linear-gradient(135deg,#0f172a_0%,#164e63_100%)] p-6 text-white shadow-xl shadow-cyan-950/10">
+          <p className="text-sm font-medium text-cyan-100/80">Total Tasks</p>
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <p className="text-5xl font-bold leading-none">{tasks.length}</p>
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-50">
+              JWT Secured
+            </span>
+          </div>
         </div>
 
         {tasksStatus === "error" ? (
@@ -204,26 +192,19 @@ export default function TaskDashboard() {
         ) : null}
 
         {tasks.length > 0 ? (
-          <section className="mt-6 grid gap-4">
+          <section className="mt-6 grid gap-5">
             {tasks.map((task) => (
               <article
                 key={task.id}
-                className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="group rounded-[28px] border border-slate-200/80 bg-white/95 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-950/5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-xs uppercase tracking-wide text-slate-500">
-                        Task #{task.id}
-                      </p>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                        User {task.userId}
-                      </span>
-                    </div>
+                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Task #{task.id}</p>
                     <h2 className="mt-2 text-xl font-semibold text-slate-900">{task.title}</h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-800">
+                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
                       {formatStatusLabel(task.status)}
                     </span>
                     <button
@@ -247,27 +228,20 @@ export default function TaskDashboard() {
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-                  <p className="text-sm leading-7 text-slate-600">{task.description}</p>
+                <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                  <p className="text-sm leading-7 text-slate-600">
+                    {task.description || "No description provided."}
+                  </p>
                 </div>
 
-                <div className="mt-4 grid gap-3 text-sm text-slate-500 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Created</p>
-                    <p className="mt-1 font-medium text-slate-700">{task.createdAt}</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Updated</p>
-                    <p className="mt-1 font-medium text-slate-700">{task.updatedAt}</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Status</p>
-                    <p className="mt-1 font-medium text-slate-700">{formatStatusLabel(task.status)}</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Task ID</p>
-                    <p className="mt-1 font-medium text-slate-700">#{task.id}</p>
-                  </div>
+                <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+                  <p className="text-slate-500">
+                    <span className="font-medium text-slate-700">Status:</span>{" "}
+                    {formatStatusLabel(task.status)}
+                  </p>
+                  <p className="text-slate-400 transition group-hover:text-slate-500">
+                    Task #{task.id}
+                  </p>
                 </div>
               </article>
             ))}
