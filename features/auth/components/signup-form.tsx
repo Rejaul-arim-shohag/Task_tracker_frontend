@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/features/auth/context/auth-context";
 import { signupUser } from "@/features/auth/api/signup";
 import { SignupStatus } from "@/features/auth/types";
 
@@ -10,6 +11,17 @@ export default function SignupForm() {
   const [status, setStatus] = useState<SignupStatus>("idle");
   const [message, setMessage] = useState("");
   const router = useRouter();
+  const { isAuthenticated, isReady } = useAuth();
+
+  useEffect(() => {
+    if (!isReady) {
+      return;
+    }
+
+    if (isAuthenticated) {
+      router.replace("/");
+    }
+  }, [isAuthenticated, isReady, router]);
 
   const buttonLabel = useMemo(() => {
     if (status === "loading") {
@@ -38,7 +50,7 @@ export default function SignupForm() {
       setStatus("success");
       setMessage("Your account has been created successfully. Redirecting...");
       form.reset();
-      router.push("/login?registered=1");
+      router.replace("/login?registered=1");
     } catch (error) {
       const fallback = "We could not create your account. Please try again.";
       setStatus("error");

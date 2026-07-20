@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { loginUser } from "@/features/auth/api/login";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { LoginStatus } from "@/features/auth/types";
@@ -12,9 +12,19 @@ export default function LoginForm() {
   const [message, setMessage] = useState("");
   const router = useRouter();
   const params = useSearchParams();
-  const { setAuthToken } = useAuth();
+  const { isAuthenticated, isReady, setAuthToken } = useAuth();
 
   const showSignupSuccess = params.get("registered") === "1";
+
+  useEffect(() => {
+    if (!isReady) {
+      return;
+    }
+
+    if (isAuthenticated) {
+      router.replace("/");
+    }
+  }, [isAuthenticated, isReady, router]);
 
   const buttonLabel = useMemo(() => {
     if (status === "loading") {
@@ -42,7 +52,7 @@ export default function LoginForm() {
       setAuthToken(token);
       setStatus("success");
       setMessage("Login successful. Redirecting...");
-      router.push("/");
+      router.replace("/");
     } catch (error) {
       const fallback = "We could not log you in. Please try again.";
       setStatus("error");
