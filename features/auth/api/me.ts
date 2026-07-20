@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/config";
+import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { UserProfile } from "@/features/auth/types";
 import { getBackendErrorMessage } from "@/features/auth/utils/get-backend-error-message";
 
@@ -12,13 +13,9 @@ function createHttpError(message: string, status: number): HttpError {
   return error;
 }
 
-export async function fetchCurrentUser(token: string): Promise<UserProfile> {
-  const response = await fetch(AUTH_ME_ENDPOINT, {
+export async function fetchCurrentUser(): Promise<UserProfile> {
+  const response = await authenticatedFetch(AUTH_ME_ENDPOINT, {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
   });
 
   const raw = await response.text();

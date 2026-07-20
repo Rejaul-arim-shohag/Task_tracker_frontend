@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/config";
+import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { getBackendErrorMessage } from "@/features/auth/utils/get-backend-error-message";
 import { TaskItem, UpdateTaskRequest } from "@/features/tasks/types";
 
@@ -21,16 +22,11 @@ function normalizeTask(data: unknown): TaskItem {
 }
 
 export async function updateTask(
-  token: string,
   taskId: number,
   payload: UpdateTaskRequest,
 ): Promise<TaskItem> {
-  const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, {
+  const response = await authenticatedFetch(`${API_BASE_URL}/tasks/${taskId}`, {
     method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
 

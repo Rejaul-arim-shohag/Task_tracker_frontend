@@ -17,7 +17,7 @@ function formatStatusLabel(status: string): string {
 
 export default function TaskDashboard() {
   const router = useRouter();
-  const { token, isAuthenticated, isReady, clearAuthToken } = useAuth();
+  const { isAuthenticated, isReady, clearAuthToken } = useAuth();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [tasksStatus, setTasksStatus] = useState<TasksStatus>("idle");
   const [tasksError, setTasksError] = useState("");
@@ -27,7 +27,7 @@ export default function TaskDashboard() {
   const [deletingTaskId, setDeletingTaskId] = useState<number | null>(null);
 
   const loadTasks = useCallback(async () => {
-    if (!token) {
+    if (!isAuthenticated) {
       setTasks([]);
       setTasksStatus("idle");
       setTasksError("");
@@ -38,7 +38,7 @@ export default function TaskDashboard() {
     setTasksError("");
 
     try {
-      const nextTasks = await getTasks(token);
+      const nextTasks = await getTasks();
       setTasks(nextTasks);
       setTasksStatus("ready");
     } catch (error) {
@@ -47,11 +47,11 @@ export default function TaskDashboard() {
       setTasksStatus("error");
       setTasksError(error instanceof Error ? error.message : fallback);
     }
-  }, [token]);
+  }, [isAuthenticated]);
 
   const handleUpdateTask = useCallback(
     async (payload: UpdateTaskRequest) => {
-      if (!token || !activeTask) {
+      if (!activeTask) {
         return;
       }
 
@@ -59,7 +59,7 @@ export default function TaskDashboard() {
       setModalError("");
 
       try {
-        const updatedTask = await updateTask(token, activeTask.id, payload);
+        const updatedTask = await updateTask(activeTask.id, payload);
         setTasks((currentTasks) =>
           currentTasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
         );
@@ -71,12 +71,12 @@ export default function TaskDashboard() {
         setIsSavingTask(false);
       }
     },
-    [activeTask, token],
+    [activeTask],
   );
 
   const handleDeleteTask = useCallback(
     async (taskId: number) => {
-      if (!token) {
+      if (!isAuthenticated) {
         return;
       }
 
@@ -84,7 +84,7 @@ export default function TaskDashboard() {
       setTasksError("");
 
       try {
-        await deleteTask(token, taskId);
+        await deleteTask(taskId);
         setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
       } catch (error) {
         const fallback = "Unable to delete task right now.";
@@ -93,7 +93,7 @@ export default function TaskDashboard() {
         setDeletingTaskId(null);
       }
     },
-    [token],
+    [isAuthenticated],
   );
 
   useEffect(() => {

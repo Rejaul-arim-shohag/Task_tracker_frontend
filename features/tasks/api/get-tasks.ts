@@ -1,15 +1,12 @@
 import { API_BASE_URL } from "@/lib/config";
+import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { TaskItem } from "@/features/tasks/types";
 
 const TASKS_ENDPOINT = `${API_BASE_URL}/tasks`;
 
-export async function getTasks(token: string): Promise<TaskItem[]> {
-  const response = await fetch(TASKS_ENDPOINT, {
+export async function getTasks(): Promise<TaskItem[]> {
+  const response = await authenticatedFetch(TASKS_ENDPOINT, {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
   });
 
   if (!response.ok) {

@@ -49,7 +49,7 @@ export function UserProvider({ children }: UserProviderProps) {
     setError("");
 
     try {
-      const profile = await fetchCurrentUser(token);
+      const profile = await fetchCurrentUser();
       setUser(profile);
       setStatus("ready");
     } catch (err) {
