@@ -15,3 +15,8 @@ export type UpdateTaskRequest = {
   description: string;
   status: TaskStatus;
 };
+
+export type CreateTaskRequest = {
+  title: string;
+  description: string;
+};

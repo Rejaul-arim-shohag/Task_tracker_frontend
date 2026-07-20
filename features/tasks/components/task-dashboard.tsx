@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/features/auth/context/auth-context";
+import { createTask } from "@/features/tasks/api/create-task";
 import { deleteTask } from "@/features/tasks/api/delete-task";
 import { getTasks } from "@/features/tasks/api/get-tasks";
 import { updateTask } from "@/features/tasks/api/update-task";
+import TaskCreateModal from "@/features/tasks/components/task-create-modal";
 import TaskEditModal from "@/features/tasks/components/task-edit-modal";
-import { TaskItem, UpdateTaskRequest } from "@/features/tasks/types";
+import { CreateTaskRequest, TaskItem, UpdateTaskRequest } from "@/features/tasks/types";
 
 type TasksStatus = "idle" | "loading" | "ready" | "error";
 
@@ -22,6 +24,10 @@ export default function TaskDashboard() {
   const [tasksStatus, setTasksStatus] = useState<TasksStatus>("idle");
   const [tasksError, setTasksError] = useState("");
   const [activeTask, setActiveTask] = useState<TaskItem | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [createModalKey, setCreateModalKey] = useState(0);
+  const [createModalError, setCreateModalError] = useState("");
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [modalError, setModalError] = useState("");
   const [isSavingTask, setIsSavingTask] = useState(false);
   const [deletingTaskId, setDeletingTaskId] = useState<number | null>(null);
@@ -48,6 +54,23 @@ export default function TaskDashboard() {
       setTasksError(error instanceof Error ? error.message : fallback);
     }
   }, [isAuthenticated]);
+
+  const handleCreateTask = useCallback(async (payload: CreateTaskRequest) => {
+    setIsCreatingTask(true);
+    setCreateModalError("");
+
+    try {
+      const createdTask = await createTask(payload);
+      setTasks((currentTasks) => [createdTask, ...currentTasks]);
+      setTasksStatus("ready");
+      setIsCreateModalOpen(false);
+    } catch (error) {
+      const fallback = "Unable to create task right now.";
+      setCreateModalError(error instanceof Error ? error.message : fallback);
+    } finally {
+      setIsCreatingTask(false);
+    }
+  }, []);
 
   const handleUpdateTask = useCallback(
     async (payload: UpdateTaskRequest) => {
@@ -150,10 +173,14 @@ export default function TaskDashboard() {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => void loadTasks()}
-              className="rounded-xl bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-700"
+              onClick={() => {
+                setCreateModalError("");
+                setCreateModalKey((currentKey) => currentKey + 1);
+                setIsCreateModalOpen(true);
+              }}
+              className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
             >
-              Refresh Tasks
+              Create Task
             </button>
             <button
               type="button"
@@ -170,12 +197,7 @@ export default function TaskDashboard() {
 
         <div className="mt-8 rounded-[28px] bg-[linear-gradient(135deg,#0f172a_0%,#164e63_100%)] p-6 text-white shadow-xl shadow-cyan-950/10">
           <p className="text-sm font-medium text-cyan-100/80">Total Tasks</p>
-          <div className="mt-3 flex items-end justify-between gap-4">
-            <p className="text-5xl font-bold leading-none">{tasks.length}</p>
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-50">
-              JWT Secured
-            </span>
-          </div>
+          <p className="mt-3 text-5xl font-bold leading-none">{tasks.length}</p>
         </div>
 
         {tasksStatus === "error" ? (
@@ -248,8 +270,24 @@ export default function TaskDashboard() {
           </section>
         ) : null}
 
+        <TaskCreateModal
+          key={`create-${createModalKey}`}
+          isOpen={isCreateModalOpen}
+          isSaving={isCreatingTask}
+          error={createModalError}
+          onClose={() => {
+            if (isCreatingTask) {
+              return;
+            }
+
+            setCreateModalError("");
+            setIsCreateModalOpen(false);
+          }}
+          onSave={handleCreateTask}
+        />
+
         <TaskEditModal
-          key={activeTask?.id ?? 0}
+          key={activeTask ? `edit-${activeTask.id}` : "edit-closed"}
           isOpen={Boolean(activeTask)}
           task={activeTask}
           isSaving={isSavingTask}
